@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark-blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prune Bounded CTF & Study Mentor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #eef2f6;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --accent: #2563eb;
+      --accent-text: #ffffff;
+      --code-bg: #1e293b;
+      --code-text: #f8fafc;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #121212;
+      --surface: #1e1e1e;
+      --surface-alt: #2a2a2a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #333333;
+      --accent: #10b981;
+      --accent-text: #06281e;
+      --code-bg: #0d0d0d;
+      --code-text: #e5e7eb;
+    }
+
+    :root[data-theme="dark-blue"] {
+      --bg: #0b1324;
+      --surface: #131f38;
+      --surface-alt: #1b2b4b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #26395e;
+      --accent: #38bdf8;
+      --accent-text: #082f49;
+      --code-bg: #070d19;
+      --code-text: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 600;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 28px 20px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .theme-switcher {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .theme-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .control-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .control-bar input {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .control-bar input:focus {
+      border-color: var(--accent);
+    }
+
+    .control-bar button {
+      padding: 14px 26px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .control-bar button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .alert-banner {
+      background: #dc2626;
+      color: #ffffff;
+      padding: 14px 18px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .telemetry-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+
+    .metrics-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .metric-value {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      color: var(--accent);
+    }
+
+    .budget-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .budget-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+
+    .receipts-box summary {
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .receipts-box ul {
+      margin-top: 10px;
+      padding-left: 18px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .cards-grid {
+      display: flex;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .card {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-pill {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .card-body {
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.83rem;
+      margin-bottom: 14px;
+    }
+
+    .flag-checker {
+      display: flex;
+      gap: 8px;
+    }
+
+    .flag-checker input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .flag-checker button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .flag-feedback {
+      margin-top: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    @media (max-width: 900px) {
+      .cards-grid {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>Prune CTF Mentor</h1>
+        <p class="subtitle">Budget-Bounded Autonomous Security Tutor</p>
+      </div>
+
+      <div class="theme-switcher" role="group" aria-label="Theme Switcher">
+        <button class="theme-btn" data-theme-target="light">Light</button>
+        <button class="theme-btn" data-theme-target="dark">Dark</button>
+        <button class="theme-btn active" data-theme-target="dark-blue">Dark Blue</button>
+      </div>
+    </header>
+
+    <section class="control-bar">
+      <input
+        type="text"
+        id="topicInput"
+        placeholder="Enter a topic (e.g., SQL Injection, Buffer Overflow, XSS)..."
+        autocomplete="off"
+      />
+      <button id="generateBtn">Generate Lab</button>
+    </section>
+
+    <div id="blockedAlert" class="alert-banner hidden">
+      <strong>Prune Guardrail Triggered:</strong> <span id="blockedMessage"></span>
+    </div>
+
+    <section class="telemetry-panel">
+      <div class="metrics-row">
+        <div class="metric">
+          <span class="metric-label">SESSION COST</span>
+          <span class="metric-value" id="costValue">$0.00000</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">BUDGET CAP</span>
+          <span class="metric-value">$0.05000</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">TOTAL LATENCY</span>
+          <span class="metric-value" id="latencyValue">0.00s</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">MODE</span>
+          <span class="metric-value badge" id="modeValue">READY</span>
+        </div>
+      </div>
+
+      <div class="budget-track">
+        <div class="budget-fill" id="budgetBar"></div>
+      </div>
+
+      <details class="receipts-box">
+        <summary>Verified Prune Receipts (<span id="receiptCount">0</span>)</summary>
+        <ul id="receiptList">
+          <li>Run a lab to generate step-by-step Prune receipts.</li>
+        </ul>
+      </details>
+    </section>
+
+    <main class="cards-grid">
+      <article class="card">
+        <div class="card-header">
+          <span class="step-pill">STEP 1</span>
+          <h2>Concept Briefing</h2>
+        </div>
+        <div class="card-body" id="briefingOutput">
+          Enter a topic above to generate a concise security breakdown.
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <span class="step-pill">STEP 2</span>
+          <h2>Vulnerable Lab</h2>
+        </div>
+        <div class="card-body">
+          <pre><code id="challengeOutput">// Vulnerable code snippet will appear here...</code></pre>
+          <div class="flag-checker">
+            <input type="text" id="flagInput" placeholder="flag{...}" />
+            <button id="checkFlagBtn">Verify Flag</button>
+          </div>
+          <p id="flagFeedback" class="flag-feedback"></p>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <span class="step-pill">STEP 3</span>
+          <h2>Mastery Quiz</h2>
+        </div>
+        <div class="card-body" id="quizOutput">
+          Multiple-choice questions will appear here after generation.
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:5000/generate-lab";
+    const BUDGET_CAP = 0.05;
+
+    let currentExpectedFlag = "";
+
+    const themeButtons = document.querySelectorAll(".theme-btn");
+    themeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedTheme = btn.dataset.themeTarget;
+        document.documentElement.setAttribute("data-theme", selectedTheme);
+        themeButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    const generateBtn = document.getElementById("generateBtn");
+    const topicInput = document.getElementById("topicInput");
+
+    generateBtn.addEventListener("click", runPipeline);
+    topicInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runPipeline();
+    });
+
+    async function runPipeline() {
+      const topic = topicInput.value.trim();
+      if (!topic) return;
+
+      const blockedAlert = document.getElementById("blockedAlert");
+      blockedAlert.classList.add("hidden");
+      document.getElementById("flagFeedback").textContent = "";
+      document.getElementById("flagInput").value = "";
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = "Running 3 Steps...";
+      document.getElementById("modeValue").textContent = "RUNNING...";
+
+      const startTime = performance.now();
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic }),
+        });
+
+        const data = await response.json();
+        const elapsedSeconds = ((performance.now() - startTime) / 1000).toFixed(2);
+        document.getElementById("latencyValue").textContent = `${elapsedSeconds}s`;
+
+        if (!response.ok || data.status === "blocked" || data.status === "error") {
+          blockedAlert.classList.remove("hidden");
+          document.getElementById("blockedMessage").textContent =
+            data.error || "Session blocked by Prune policy.";
+          document.getElementById("modeValue").textContent = "BLOCKED";
+          return;
+        }
+
+        document.getElementById("briefingOutput").textContent = data.briefing;
+        document.getElementById("challengeOutput").textContent = data.challenge;
+        document.getElementById("quizOutput").textContent = data.quiz;
+        currentExpectedFlag = data.expected_flag || "";
+
+        const cost = Number(data.total_cost_usd || 0);
+        document.getElementById("costValue").textContent = `$${cost.toFixed(5)}`;
+        document.getElementById("modeValue").textContent = (data.mode || "LIVE").toUpperCase();
+
+        const percentUsed = Math.min((cost / BUDGET_CAP) * 100, 100);
+        document.getElementById("budgetBar").style.width = `${Math.max(percentUsed, 3)}%`;
+
+        const receipts = data.receipts || [];
+        document.getElementById("receiptCount").textContent = receipts.length;
+        const receiptList = document.getElementById("receiptList");
+        receiptList.innerHTML = receipts.map((sig) => `<li>${sig}</li>`).join("");
+      } catch (err) {
+        blockedAlert.classList.remove("hidden");
+        document.getElementById("blockedMessage").textContent =
+          "Cannot reach backend server. Make sure App.py is running on port 5000.";
+        document.getElementById("modeValue").textContent = "OFFLINE";
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Generate Lab";
+      }
+    }
+
+    document.getElementById("checkFlagBtn").addEventListener("click", () => {
+      const guess = document.getElementById("flagInput").value.trim();
+      const feedback = document.getElementById("flagFeedback");
+
+      if (!currentExpectedFlag) {
+        feedback.textContent = "Generate a lab first.";
+        return;
+      }
+
+      if (guess === currentExpectedFlag) {
+        feedback.style.color = "#10b981";
+        feedback.textContent = "Correct flag! Challenge solved.";
+      } else {
+        feedback.style.color = "#ef4444";
+        feedback.textContent = "Incorrect flag — inspect the code closely.";
+      }
+    });
+  </script>
+</body>
+</html>
